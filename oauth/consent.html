@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect an Agent</title>
+<meta name="robots" content="noindex">
+<style>
+:root {
+  --accent: #008D72; --accent-text: #FFFFFF; --bg: #F2F2F7; --surface: #FFFFFF; --text: #1C1C1E; --secondary: #636366;
+  --line: #E5E5EA; --negative: #B3261E; --off: #E3E3E8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #33C79E; --accent-text: #0E1B18; --bg: #000000; --surface: #1C1C1E; --text: #FFFFFF; --secondary: #98989F;
+    --line: #38383A; --negative: #FF6961; --off: #3A3A3C;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, "SF Pro Text", system-ui, sans-serif; }
+main { max-width: 440px; margin: 0 auto; padding: 40px 16px 32px; display: flex; flex-direction: column; gap: 14px; }
+.head { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 6px 0 4px; }
+.icon { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(#29AD8C, #006654); display: grid; place-items: center; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+.muted { color: var(--secondary); font-size: 13px; }
+.label { color: var(--secondary); font-size: 12px; margin: 6px 6px -6px; text-transform: uppercase; letter-spacing: 0.02em; }
+.group { background: var(--surface); border-radius: 12px; overflow: hidden; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 0.5px solid var(--line); min-height: 44px; }
+.row:last-child { border-bottom: 0; }
+.row input[type=radio] { accent-color: var(--accent); width: 18px; height: 18px; }
+.row small { display: block; color: var(--secondary); font-size: 12px; }
+input[type=email], input[type=password] { width: 100%; border: 0; background: transparent; font: inherit; color: var(--text); outline: none; }
+.switch { position: relative; width: 46px; height: 28px; flex: none; }
+.switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; }
+.switch span { position: absolute; inset: 0; border-radius: 14px; background: var(--off); transition: background .15s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { left: 20px; }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 11px; padding: 12px; min-height: 44px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-text); }
+.plain { background: transparent; color: var(--text); }
+button:disabled { opacity: .5; cursor: default; }
+.error { color: var(--negative); font-size: 13px; text-align: center; min-height: 1em; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <div class="icon" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 1024 1024"><path d="M497 527 L497 227 A300 300 0 1 0 797 527 Z" fill="#fff" opacity=".72"/><path d="M532 492 L532 192 A300 300 0 0 1 832 492 Z" fill="#fff"/></svg>
+    </div>
+    <h1 id="title">Connect an Agent</h1>
+    <div class="muted" id="subtitle">Sign in with the account you use in myFinance and myBrain.</div>
+  </div>
+
+  <!-- Sign in -->
+  <form id="signin" hidden>
+    <div class="group">
+      <label class="row"><input type="email" id="email" autocomplete="username" placeholder="Email" required></label>
+      <label class="row"><input type="password" id="password" autocomplete="current-password" placeholder="Password" required></label>
+    </div>
+    <p></p>
+    <button class="primary" type="submit" style="width:100%">Sign In</button>
+  </form>
+
+  <!-- Consent -->
+  <form id="consent" hidden>
+    <div class="label">Access</div>
+    <div class="group" role="radiogroup" aria-label="Access">
+      <label class="row"><span>Read only<small>It can look at your data, nothing else.</small></span><input type="radio" name="access" value="read"></label>
+      <label class="row"><span>Read and propose changes<small>What it proposes waits for you in To Review.</small></span><input type="radio" name="access" value="propose" checked></label>
+    </div>
+    <div class="label">What it can see</div>
+    <div class="group">
+      <label class="row"><span>Finance (myFinance)</span><span class="switch"><input type="checkbox" name="domain" value="invest" checked><span></span></span></label>
+      <label class="row"><span>Notes and tasks (myBrain)<small>When myBrain offers it.</small></span><span class="switch"><input type="checkbox" name="domain" value="pkm"><span></span></span></label>
+    </div>
+    <p></p>
+    <button class="primary" type="submit" id="allow" style="width:100%">Allow</button>
+    <button class="plain" type="button" id="deny" style="width:100%">Cancel</button>
+    <div class="muted" style="text-align:center">Money and health are never changed directly: always a proposal you confirm. You can revoke it in Settings ▸ Connections.</div>
+  </form>
+
+  <div class="error" id="error" role="alert"></div>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm";
+
+// The shared backend (PKA); the key is public, as in the apps.
+const supabase = createClient("https://omyenazkaxuerzfxygzy.supabase.co", "sb_publishable_43wmeU6YcqVqs7dYESo-mg_uL6TMLbk");
+
+const $ = (id) => document.getElementById(id);
+const authorizationID = new URLSearchParams(location.search).get("authorization_id");
+const showError = (message) => { $("error").textContent = message || ""; };
+
+async function start() {
+  if (!authorizationID) {
+    $("subtitle").textContent = "Open this page from your agent's connector settings.";
+    return;
+  }
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) { $("signin").hidden = false; return; }
+  await showConsent();
+}
+
+async function showConsent() {
+  $("signin").hidden = true;
+  const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationID);
+  if (error) { showError(error.message); return; }
+  // Already allowed for these scopes: back to the agent.
+  if (data.redirect_url && !data.client) { location.assign(data.redirect_url); return; }
+  window.details = data;
+  $("title").textContent = `${data.client?.name || "An agent"} wants to use your data`;
+  $("subtitle").textContent = `Signed in as ${data.user?.email ?? ""} · it acts as you, and sees only what you see`;
+  $("consent").hidden = false;
+}
+
+$("signin").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  showError("");
+  const { error } = await supabase.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
+  if (error) { showError(error.message); return; }
+  await showConsent();
+});
+
+$("consent").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  showError("");
+  const domains = [...document.querySelectorAll("input[name=domain]:checked")].map((input) => input.value);
+  if (domains.length === 0) { showError("Choose at least one."); return; }
+  $("allow").disabled = true;
+  const client = window.details.client;
+  const { error } = await supabase.schema("core").rpc("connect_agent", {
+    p_client_id: client.id, p_client_name: client.name || "Agent",
+    p_access: document.querySelector("input[name=access]:checked").value, p_domains: domains,
+  });
+  if (error) { showError(error.message); $("allow").disabled = false; return; }
+  const { data, error: approveError } = await supabase.auth.oauth.approveAuthorization(authorizationID, { skipBrowserRedirect: true });
+  if (approveError) { showError(approveError.message); $("allow").disabled = false; return; }
+  location.assign(data.redirect_url);
+});
+
+$("deny").addEventListener("click", async () => {
+  const { data, error } = await supabase.auth.oauth.denyAuthorization(authorizationID, { skipBrowserRedirect: true });
+  if (error) { showError(error.message); return; }
+  location.assign(data.redirect_url);
+});
+
+start().catch((error) => showError(error.message));
+</script>
+</body>
+</html>
