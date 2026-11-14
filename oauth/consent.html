@@ -70,12 +70,13 @@ button:disabled { opacity: .5; cursor: default; }
     <div class="label">Access</div>
     <div class="group" role="radiogroup" aria-label="Access">
       <label class="row"><span>Read only<small>It can look at your data, nothing else.</small></span><input type="radio" name="access" value="read"></label>
-      <label class="row"><span>Read and propose changes<small>What it proposes waits for you in To Review.</small></span><input type="radio" name="access" value="propose" checked></label>
+      <label class="row"><span>Read and propose changes<small>What it proposes waits for you to confirm.</small></span><input type="radio" name="access" value="propose" checked></label>
     </div>
     <div class="label">What it can see</div>
     <div class="group">
       <label class="row"><span>Finance (myFinance)</span><span class="switch"><input type="checkbox" name="domain" value="invest" checked><span></span></span></label>
-      <label class="row"><span>Notes and tasks (myBrain)<small>When myBrain offers it.</small></span><span class="switch"><input type="checkbox" name="domain" value="pkm"><span></span></span></label>
+      <label class="row"><span>Notes and tasks (myBrain)</span><span class="switch"><input type="checkbox" name="domain" value="pkm"><span></span></span></label>
+      <label class="row"><span>Library<small>Your files (statements, invoices, contracts…), for all your apps.</small></span><span class="switch"><input type="checkbox" name="domain" value="files" checked><span></span></span></label>
     </div>
     <p></p>
     <button class="primary" type="submit" id="allow" style="width:100%">Allow</button>
